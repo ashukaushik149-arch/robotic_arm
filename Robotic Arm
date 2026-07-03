@@ -1,0 +1,119 @@
+#include <ESP32Servo.h>
+
+#include <WiFi.h>
+
+#include <WebServer.h>
+
+// Wi-Fi credentials const char* ssid =
+
+"Your_SSID"; const char* password =
+
+"Your_PASSWORD";
+
+// Create a web server on port 80WebServer server(80);
+
+// Servo objects2
+
+Servo servol, servo2, servo3, servo4, servo5;
+
+// Servo pins
+
+#define SERVO1_PIN 15
+
+#define SERVO2_PIN 16
+
+#define SERVO3_PIN 17
+
+#define SERVO4_PIN 18
+
+#define SERVO5_PIN 19
+
+// Initial servo angles
+
+int servolPos = 90;
+
+int servo2Pos = 90;
+
+int servo3Pos = 90;
+
+int servo4Pos = 90;
+
+int servo5Pos = 90;
+
+void setup() {
+
+Serial.begin(115200);
+
+// Attach servos to pins
+
+servol.attach(SERVO1_PIN);
+
+servo2.attach(SERVO2_PIN);
+
+servo3.attach(SERVO3_PIN);
+
+servo4.attach(SERVO4_PIN);
+
+servo4.attach(SERVO5_PIN);
+
+// Initialize servos
+
+servol.write(servolPos);
+
+servo2.write(servo2Pos); servo3.write(servo3Pos);
+
+servo4.write(servo4Pos);
+
+servo4.write(servo5Pos);
+
+// Connect to Wi-Fi
+
+WiFi.begin(ssid, password);
+
+Serial.print("Connecting to Wi-Fi"); while
+
+(WiFi.status() != WL_CONNECTED) { }
+
+delay(500); Serial.print(".");
+
+Serial.println("\nConnected to Wi-Fi");
+
+Serial.print("IP Address: ");
+
+Serial.println(WiFi.localIP());// Define server routes server.on("/", handleRoot); server.on("/set", handleSet);
+
+// Start the server server.begin(); } Serial.println("Web server started");
+
+void loop() {
+
+// Handle incoming client requests server.handleClient(); }
+
+// Handle the root page void handleRoot() { String html = "<html><body>"; html += "<h1>ESP32 Servo Control</h1>"; html += "<form action='/set' method='GET'>"; html += "Servo 1: <input type='range' name='servol' min='0' max='180' value='" + String(servolPos) + "'><br>"; html += "Servo 2: <input type='range' name='servo2' min='0' max='180' value='" + String(servo2Pos) + "'><br>"; html += "Servo 3: <input type='range' name='servo3' min='0' max='180' value='" + String(servo3Pos) + ""><br>"; html += "Servo 4: <input type='range' name='servo4' min='0' max='180' value='" + String(servo4Pos) + "'><br>"; html += "Servo 5: <input type='range' name='servo5' min='0' max='180' value='" + String(servo4Pos) + ""><br>"; html += "<input type='submit' value='Set Positions'>";
+
+html += "</form></body></html>";
+
+server.send(200, "text/html", html);
+
+// Handle setting servo positions void handleSet() { if
+
+(server.hasArg("servol")) servolPos = server.arg("servo1").toInt(); if
+
+(server.hasArg("servo2")) servo2Pos = server.arg("servo2").toInt(); if
+
+(server.hasArg("servo3")) servo3Pos = server.arg("servo3").toInt(); if
+
+(server.hasArg("servo4")) servo4Pos = server.arg("servo4").toInt(); if
+
+(server.hasArg("servo5")) servo5Pos = server.arg("servo4").toInt();
+
+// Write positions to servos
+
+servol.write(servolPos); servo2.write(servo2Pos);servo3.write(servo3Pos); servo4.write(servo4Pos);
+
+servo4.write(servo5Pos);
+
+// Redirect back to the root page
+
+server.sendHeader("Location", "/"); server.send(303);
+
+}
